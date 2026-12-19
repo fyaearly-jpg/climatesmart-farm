@@ -16,3 +16,16 @@ export function parseAngka(teks: string): number {
 export function formatKoordinat(lat: number, lon: number): string {
   return `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 }
+
+/**
+ * Membaca koordinat hasil salin dari Google Maps, contoh "-7.6298, 111.5239".
+ * Pemisah boleh koma, titik koma, atau spasi. Di luar rentang lintang dan bujur -> null.
+ */
+export function parseKoordinatTempel(teks: string): { lat: number; lon: number } | null {
+  const cocok = /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(teks);
+  if (!cocok) return null;
+  const lat = Number(cocok[1]);
+  const lon = Number(cocok[2]);
+  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat, lon };
+}

@@ -7,6 +7,7 @@
 // mempertahankan instance-nya), jadi sidebar/topbar tidak "berkedip"
 // setiap kali pindah halaman.
 import { redirect } from "next/navigation";
+import { BottomNav } from "@/components/modules/BottomNav";
 import { SidebarNav } from "@/components/modules/SidebarNav";
 import { ThemeToggle } from "@/components/modules/ThemeToggle";
 import { RoleBadge } from "@/components/ui/Badge";
@@ -25,13 +26,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="flex min-h-screen bg-gradient-to-b from-brand-50/60 to-white dark:from-stone-950 dark:to-stone-950">
       <SidebarNav role={role} />
-      <div className="flex-1">
-        <header className="flex items-center justify-between border-b border-stone-200/70 bg-white/60 px-6 py-3 backdrop-blur dark:border-white/10 dark:bg-stone-900/60">
+      <div className="min-w-0 flex-1">
+        <header className="flex items-center justify-between border-b border-stone-200/70 bg-white/60 px-4 py-3 backdrop-blur md:px-6 dark:border-white/10 dark:bg-stone-900/60">
           <span className="font-bold text-brand-800 dark:text-brand-200">🌱 ClimateSmart Farm</span>
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-stone-700 dark:text-stone-200">{name}</span>
+              <span className="hidden text-sm font-medium text-stone-700 sm:inline dark:text-stone-200">
+                {name}
+              </span>
               <RoleBadge role={role} />
             </div>
             <form action={logoutAction}>
@@ -44,8 +47,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </form>
           </div>
         </header>
-        <main className="p-6">{children}</main>
+        <main className="p-4 pb-24 md:p-6 md:pb-6">{children}</main>
       </div>
+      <BottomNav role={role} />
     </div>
   );
 }

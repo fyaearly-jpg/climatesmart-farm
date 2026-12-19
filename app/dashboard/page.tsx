@@ -59,7 +59,7 @@ async function AdminSummary() {
         href="/dashboard/admin"
         className="sm:col-span-2 lg:col-span-4 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 p-6 text-center font-semibold text-white shadow-lg hover:-translate-y-0.5 transition"
       >
-        Kelola Pengguna →
+        Kelola Akun →
       </Link>
     </div>
   );

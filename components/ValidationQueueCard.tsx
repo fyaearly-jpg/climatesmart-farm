@@ -7,9 +7,11 @@
 // "Mendesak" mengikuti kontrak: tingkat tinggi DAN sisa waktu < 360 menit.
 
 import { useEffect, useState } from "react";
+import { ActionButtons } from "@/components/ActionButtons";
+import { ReasonList } from "@/components/ReasonList";
 import { RiskBadge } from "@/components/RiskBadge";
 import { formatSisaWaktu } from "@/lib/date";
-import type { AntreanValidasiItem } from "@/lib/schemas";
+import type { AksiKoreksi, AntreanValidasiItem } from "@/lib/schemas";
 
 const BATAS_MENDESAK_MENIT = 360;
 const JENDELA_MENIT = 24 * 60;
@@ -31,7 +33,7 @@ export interface ValidationQueueCardProps {
   item: AntreanValidasiItem;
   /** `dataUpdatedAt` dari useQuery: kapan antrean ini terakhir diterima. */
   diterimaPada: number;
-  onTinjau: (item: AntreanValidasiItem) => void;
+  onTinjau: (item: AntreanValidasiItem, aksi: AksiKoreksi) => void;
 }
 
 export function ValidationQueueCard({ item, diterimaPada, onTinjau }: ValidationQueueCardProps) {
@@ -42,7 +44,7 @@ export function ValidationQueueCard({ item, diterimaPada, onTinjau }: Validation
 
   return (
     <article
-      className={`min-w-0 rounded-lg border bg-white p-4 ${
+      className={`min-w-0 rounded-2xl border bg-white p-4 ${
         mendesak ? "border-red-400" : "border-slate-200"
       }`}
     >
@@ -101,16 +103,10 @@ export function ValidationQueueCard({ item, diterimaPada, onTinjau }: Validation
       </div>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <section>
-          <h4 className="text-sm font-medium text-slate-900">
-            Faktor pemicu (skor {Math.round(item.skor * 100)}%)
-          </h4>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-slate-800">
-            {item.alasan.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
-        </section>
+        <ReasonList
+          alasan={item.alasan}
+          judul={`Faktor pemicu (skor ${Math.round(item.skor * 100)}%)`}
+        />
         <section>
           <h4 className="text-sm font-medium text-slate-900">Saran yang diajukan sistem</h4>
           {item.saran_diajukan.length > 0 ? (
@@ -125,13 +121,11 @@ export function ValidationQueueCard({ item, diterimaPada, onTinjau }: Validation
         </section>
       </div>
 
-      <button
-        type="button"
-        onClick={() => onTinjau(item)}
-        className="mt-4 rounded-md bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-      >
-        Tinjau dan koreksi
-      </button>
+      <ActionButtons
+        className="mt-4"
+        konteks={`${item.nama}, ${item.lahan.nama_lahan}`}
+        onAksi={(aksi) => onTinjau(item, aksi)}
+      />
     </article>
   );
 }

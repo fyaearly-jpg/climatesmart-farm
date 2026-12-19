@@ -13,8 +13,18 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { clearTokenCookies, setTokenCookies } from "./auth-cookies";
-import { loginBackend, pesanGalatPengguna, registerBackend } from "./backend";
-import { LoginInputSchema, type LoginResponse, RegisterPetaniInputSchema } from "./schemas";
+import {
+  loginBackend,
+  pesanGalatPengguna,
+  registerBackend,
+  registerPenyuluhBackend,
+} from "./backend";
+import {
+  LoginInputSchema,
+  type LoginResponse,
+  RegisterPenyuluhInputSchema,
+  RegisterPetaniInputSchema,
+} from "./schemas";
 import { endSession, startSession } from "./session";
 
 const keLogin = (pesan: string): never => redirect(`/login?error=${encodeURIComponent(pesan)}`);
@@ -82,6 +92,28 @@ export async function registerAction(formData: FormData) {
 
   await simpanSesi(masuk.data);
   redirect("/dashboard");
+}
+
+const keDaftarPenyuluh = (pesan: string): never =>
+  redirect(`/register-penyuluh?error=${encodeURIComponent(pesan)}`);
+
+/** Pendaftaran penyuluh: tanpa lahan, tanpa login. Akun menunggu persetujuan admin. */
+export async function registerPenyuluhAction(formData: FormData) {
+  const input = RegisterPenyuluhInputSchema.safeParse({
+    nama: teks(formData.get("nama")),
+    username: teks(formData.get("username")),
+    email: teks(formData.get("email")),
+    password: mentah(formData.get("password")),
+    no_whatsapp: teks(formData.get("no_whatsapp")).replace(/[\s-]/g, ""),
+  });
+  if (!input.success) {
+    return keDaftarPenyuluh(input.error.issues[0]?.message ?? "Data pendaftaran tidak valid.");
+  }
+
+  const dibuat = await registerPenyuluhBackend(input.data);
+  if (!dibuat.ok) return keDaftarPenyuluh(pesanGalatPengguna(dibuat));
+
+  redirect("/login?info=penyuluh-menunggu");
 }
 
 export async function logoutAction() {

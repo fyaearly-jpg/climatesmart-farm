@@ -7,6 +7,7 @@
 //  - SimulasiOpt (POST /simulasi/waktu-tanam): hanya punya daftar saran, tanpa alur validasi.
 
 import { useId, useState } from "react";
+import { ReasonList } from "@/components/ReasonList";
 import { RiskBadge } from "@/components/RiskBadge";
 import type { PrediksiOpt, SaranLabel, SimulasiOpt } from "@/lib/schemas";
 
@@ -89,12 +90,7 @@ export function PredictionCard({ item, className = "" }: PredictionCardProps) {
       </button>
 
       <div id={panelId} hidden={!terbuka} className="mt-2">
-        <h4 className="text-sm font-medium text-slate-900">Faktor pemicu</h4>
-        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-slate-800">
-          {item.alasan.map((a) => (
-            <li key={a}>{a}</li>
-          ))}
-        </ul>
+        <ReasonList alasan={item.alasan} />
         <p className="mt-2 text-xs text-slate-600">
           Skor model {Math.round(item.skor * 100)}%. Ambang awal belum tervalidasi lapangan.
         </p>

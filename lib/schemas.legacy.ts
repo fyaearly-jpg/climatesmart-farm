@@ -66,13 +66,6 @@ export const WeatherSampleSchema = z.object({
 });
 export type WeatherSample = z.infer<typeof WeatherSampleSchema>;
 
-export const SensorSampleSchema = z.object({
-  kelembapanTanah: z.number(),
-  suhuTanah: z.number(),
-  statusIrigasi: z.enum(["Cukup", "Perlu Disiram", "Tergenang"]),
-});
-export type SensorSample = z.infer<typeof SensorSampleSchema>;
-
 /* Auth lama (login pakai email). `RoleEnum` dan `Role` TIDAK diekspor ulang di sini
    karena sudah dimiliki lib/schemas.ts dengan nilai yang sama. */
 const RoleLama = z.enum(["petani", "penyuluh", "admin"]);

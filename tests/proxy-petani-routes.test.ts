@@ -19,6 +19,11 @@ describe.each([
   "/dashboard/notifikasi",
   "/dashboard/lahan",
   "/dashboard/tambah-lahan",
+  "/dashboard/jadwal",
+  "/dashboard/hama-penyakit",
+  "/dashboard/riwayat",
+  "/dashboard/tindak-lanjut",
+  "/dashboard/kenali",
 ])("proxy %s", (path) => {
   it("petani diizinkan", () => {
     const res = minta(path, "petani");
@@ -52,5 +57,24 @@ describe("proxy: aturan lama tetap berlaku", () => {
       ).searchParams.get("denied"),
     ).toBe("admin");
     expect(minta("/dashboard/validasi", "penyuluh").headers.get("location")).toBeNull();
+  });
+});
+
+describe("proxy /dashboard/monitoring dan /dashboard/profil", () => {
+  it("monitoring: penyuluh diizinkan, petani dan admin dialihkan", () => {
+    expect(minta("/dashboard/monitoring", "penyuluh").headers.get("location")).toBeNull();
+    expect(minta("/dashboard/monitoring/12", "penyuluh").headers.get("location")).toBeNull();
+    for (const role of ["petani", "admin"] as const) {
+      const lokasi = new URL(
+        minta("/dashboard/monitoring", role).headers.get("location") ?? "http://kosong",
+      );
+      expect(lokasi.searchParams.get("denied")).toBe("penyuluh");
+    }
+  });
+
+  it("profil: semua peran diizinkan", () => {
+    for (const role of ["petani", "penyuluh", "admin"] as const) {
+      expect(minta("/dashboard/profil", role).headers.get("location")).toBeNull();
+    }
   });
 });

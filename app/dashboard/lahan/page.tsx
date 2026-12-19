@@ -5,29 +5,20 @@
 // Komoditas dikunci padi, jadi formulir hanya berisi nama dan koordinat.
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useEffect, useId, useState } from "react";
+import Link from "next/link";
+import { type FormEvent, useId, useState } from "react";
+import { CoordinatePicker } from "@/components/CoordinatePicker";
+import { Field } from "@/components/ui/Field";
+import {
+  kelasKartu,
+  redup,
+  tombolBahaya,
+  tombolSekunder,
+  tombolUtama,
+} from "@/components/ui/styles";
 import { api, getErrorMessage, queryKeys } from "@/lib/api";
 import { formatKoordinat, parseAngka } from "@/lib/form";
 import { type Lahan, type LahanInput, LahanInputSchema } from "@/lib/schemas";
-
-const kelasInput =
-  "h-11 rounded-xl border border-stone-300 bg-white px-4 text-sm text-stone-900 shadow-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200 dark:border-stone-700 dark:bg-stone-900 dark:text-white aria-[invalid=true]:border-red-400";
-const kelasLabel = "text-sm font-medium text-stone-700 dark:text-stone-200";
-const kelasKartu =
-  "min-w-0 rounded-2xl border border-stone-200 bg-white/80 p-6 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5";
-const tombolUtama =
-  "rounded-full bg-gradient-to-br from-brand-500 to-brand-700 px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5 disabled:opacity-60";
-const tombolSekunder =
-  "rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 disabled:opacity-60 dark:border-white/20 dark:text-stone-200 dark:hover:bg-white/10";
-const tombolBahaya =
-  "rounded-full bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 disabled:opacity-60";
-const redup = "text-stone-500 dark:text-stone-400";
-
-const PESAN_LOKASI: Record<number, string> = {
-  1: "Izin lokasi ditolak. Isi koordinat secara manual, atau izinkan lokasi di pengaturan browser.",
-  2: "Lokasi perangkat tidak tersedia. Isi koordinat secara manual.",
-  3: "Mencari lokasi terlalu lama. Coba lagi atau isi koordinat secara manual.",
-};
 
 interface NilaiForm {
   nama: string;
@@ -38,60 +29,6 @@ type GalatForm = Partial<Record<keyof NilaiForm, string>>;
 
 function nilaiDari(l: Lahan): NilaiForm {
   return { nama: l.nama_lahan, lat: String(l.lokasi.lat), lon: String(l.lokasi.lon) };
-}
-
-interface KolomProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  galat: string | undefined;
-  placeholder: string;
-  inputMode?: "text" | "decimal";
-  hint?: string;
-}
-
-function Kolom({
-  id,
-  label,
-  value,
-  onChange,
-  galat,
-  placeholder,
-  inputMode = "text",
-  hint,
-}: KolomProps) {
-  const deskripsi = [galat ? `${id}-galat` : null, hint ? `${id}-hint` : null]
-    .filter(Boolean)
-    .join(" ");
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className={kelasLabel}>
-        {label}
-      </label>
-      <input
-        id={id}
-        autoComplete="off"
-        inputMode={inputMode}
-        className={kelasInput}
-        value={value}
-        placeholder={placeholder}
-        aria-invalid={Boolean(galat)}
-        aria-describedby={deskripsi || undefined}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {hint && (
-        <p id={`${id}-hint`} className={`text-xs ${redup}`}>
-          {hint}
-        </p>
-      )}
-      {galat && (
-        <p id={`${id}-galat`} role="alert" className="text-xs text-red-600 dark:text-red-400">
-          {galat}
-        </p>
-      )}
-    </div>
-  );
 }
 
 interface FormLahanProps {
@@ -107,44 +44,6 @@ function FormLahan({ awal, labelSimpan, pending, galatServer, onSimpan, onBatal 
   const uid = useId();
   const [nilai, setNilai] = useState<NilaiForm>(awal ?? { nama: "", lat: "", lon: "" });
   const [galat, setGalat] = useState<GalatForm>({});
-  const [bisaLokasi, setBisaLokasi] = useState(false);
-  const [lokasi, setLokasi] = useState<{ memuat: boolean; pesan: string | null }>({
-    memuat: false,
-    pesan: null,
-  });
-
-  // Diperiksa setelah mount agar HTML server dan klien sama (tidak ada navigator di server).
-  useEffect(() => {
-    setBisaLokasi("geolocation" in navigator);
-  }, []);
-
-  function ubah(kunci: keyof NilaiForm, v: string) {
-    setNilai((n) => ({ ...n, [kunci]: v }));
-  }
-
-  function pakaiLokasi() {
-    setLokasi({ memuat: true, pesan: null });
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setNilai((n) => ({
-          ...n,
-          lat: pos.coords.latitude.toFixed(6),
-          lon: pos.coords.longitude.toFixed(6),
-        }));
-        setGalat({});
-        setLokasi({
-          memuat: false,
-          pesan: "Koordinat terisi dari lokasi perangkat. Periksa lagi sebelum menyimpan.",
-        });
-      },
-      (err) =>
-        setLokasi({
-          memuat: false,
-          pesan: PESAN_LOKASI[err.code] ?? "Lokasi tidak dapat diambil.",
-        }),
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
-    );
-  }
 
   function kirim(e: FormEvent) {
     e.preventDefault();
@@ -169,50 +68,23 @@ function FormLahan({ awal, labelSimpan, pending, galatServer, onSimpan, onBatal 
 
   return (
     <form onSubmit={kirim} noValidate className="flex flex-col gap-4">
-      <Kolom
+      <Field
         id={`${uid}-nama`}
         label="Nama lahan"
         value={nilai.nama}
-        onChange={(v) => ubah("nama", v)}
+        onChange={(v) => setNilai((n) => ({ ...n, nama: v }))}
         galat={galat.nama}
         placeholder="Contoh: Sawah Utara"
       />
-      {bisaLokasi && (
-        <div>
-          <button
-            type="button"
-            onClick={pakaiLokasi}
-            disabled={lokasi.memuat}
-            className={tombolSekunder}
-          >
-            {lokasi.memuat ? "Mencari lokasi..." : "Pakai lokasi saya"}
-          </button>
-          {lokasi.pesan && (
-            <p role="status" className={`mt-2 text-xs ${redup}`}>
-              {lokasi.pesan}
-            </p>
-          )}
-        </div>
-      )}
-      <Kolom
-        id={`${uid}-lat`}
-        label="Latitude"
-        value={nilai.lat}
-        onChange={(v) => ubah("lat", v)}
-        galat={galat.lat}
-        placeholder="-7.6298"
-        inputMode="decimal"
-        hint="Di Google Maps: klik kanan pada lokasi lahan, lalu salin angka pertama."
-      />
-      <Kolom
-        id={`${uid}-lon`}
-        label="Longitude"
-        value={nilai.lon}
-        onChange={(v) => ubah("lon", v)}
-        galat={galat.lon}
-        placeholder="111.5239"
-        inputMode="decimal"
-        hint="Angka kedua dari koordinat yang sama."
+      <CoordinatePicker
+        idPrefix={uid}
+        nilai={{ lat: nilai.lat, lon: nilai.lon }}
+        onChange={(k) => {
+          setNilai((n) => ({ ...n, ...k }));
+          setGalat((g) => ({ nama: g.nama }));
+        }}
+        galatLat={galat.lat}
+        galatLon={galat.lon}
       />
       {galatServer && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -288,7 +160,14 @@ export default function LahanSayaPage() {
         <h1 className="text-2xl font-bold text-stone-800 dark:text-white">Lahan saya</h1>
         <p className={`mt-1 text-sm ${redup}`}>
           Daftarkan lahan padi Anda. Koordinat dipakai untuk mengambil prakiraan cuaca di lokasi
-          yang tepat.
+          yang tepat. Nama dan nomor WhatsApp Anda diatur di{" "}
+          <Link
+            href="/dashboard/profil"
+            className="font-semibold text-brand-700 underline dark:text-brand-300"
+          >
+            halaman profil
+          </Link>
+          .
         </p>
       </header>
 

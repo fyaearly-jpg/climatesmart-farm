@@ -1,6 +1,6 @@
 // components/ui/Badge.tsx — CVA + Tailwind v4, presentational (bisa RSC)
 import { cva } from "class-variance-authority";
-import type { ActivityType, RiskLevel, ValidationStatus } from "@/lib/schemas";
+import type { ActivityType, RiskLevel, StatusAkun, ValidationStatus } from "@/lib/schemas";
 
 const base =
   "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset";
@@ -86,4 +86,28 @@ const roleBadgeVariants = cva(base, {
 const roleLabel = { petani: "Petani", penyuluh: "Penyuluh", admin: "Admin" } as const;
 export function RoleBadge({ role }: { role: "petani" | "penyuluh" | "admin" }) {
   return <span className={roleBadgeVariants({ role })}>{roleLabel[role]}</span>;
+}
+
+const statusAkunBadgeVariants = cva(base, {
+  variants: {
+    status: {
+      pending:
+        "bg-amber-50 text-amber-800 ring-amber-300 dark:bg-amber-900/30 dark:text-amber-200 dark:ring-amber-700",
+      aktif:
+        "bg-brand-50 text-brand-700 ring-brand-300 dark:bg-brand-900/40 dark:text-brand-200 dark:ring-brand-700",
+      ditolak:
+        "bg-red-50 text-red-700 ring-red-300 dark:bg-red-900/30 dark:text-red-200 dark:ring-red-700",
+      nonaktif:
+        "bg-stone-100 text-stone-700 ring-stone-300 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-600",
+    },
+  },
+});
+const statusAkunLabel: Record<StatusAkun, string> = {
+  pending: "Menunggu persetujuan",
+  aktif: "Aktif",
+  ditolak: "Ditolak",
+  nonaktif: "Terkunci",
+};
+export function StatusAkunBadge({ status }: { status: StatusAkun }) {
+  return <span className={statusAkunBadgeVariants({ status })}>{statusAkunLabel[status]}</span>;
 }

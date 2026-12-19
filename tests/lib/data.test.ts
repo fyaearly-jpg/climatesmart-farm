@@ -131,7 +131,7 @@ describe("lib/data/recommendations", () => {
   });
 });
 
-describe("lib/data/weather & sensor", () => {
+describe("lib/data/weather", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -148,14 +148,5 @@ describe("lib/data/weather & sensor", () => {
     const sample = await promise;
     expect(sample.kondisi).toBe("Hujan Lebat");
     expect(sample.risiko).toBe("TINGGI");
-  });
-
-  it("getSensor memilih sampel sesuai indeks acak (crypto.randomInt) dan lolos skema", async () => {
-    crypto.randomInt.mockReturnValue(0);
-    const { getSensor } = await import("@/lib/data/sensor");
-    const promise = getSensor();
-    await vi.advanceTimersByTimeAsync(200);
-    const sample = await promise;
-    expect(sample.statusIrigasi).toBe("Cukup");
   });
 });

@@ -8,8 +8,7 @@ export const metadata: Metadata = {
     default: "ClimateSmart Farm",
     template: "%s | ClimateSmart Farm",
   },
-  description:
-    "Platform rekomendasi tani berbasis AI, cuaca real-time, sensor IoT, dan validasi Penyuluh.",
+  description: "Platform rekomendasi tani berbasis AI, cuaca real-time, dan validasi Penyuluh.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { type FormEvent, useMemo, useState } from "react";
 import { PredictionCard } from "@/components/PredictionCard";
 import { RiskBadge } from "@/components/RiskBadge";
+import { SimulatorForm } from "@/components/SimulatorForm";
 import { api, getErrorMessage, queryKeys } from "@/lib/api";
 import { formatTanggal, hariIniJakarta, RENTANG_SIMULASI_HARI, tambahHari } from "@/lib/date";
 import { MusimTanamInputSchema, type Penilaian, SimulasiInputSchema } from "@/lib/schemas";
@@ -102,82 +103,21 @@ export default function SimulasiPage() {
         </p>
       </header>
 
-      <form
+      <SimulatorForm
+        lahan={lahanQuery.data}
+        memuat={lahanQuery.isPending}
+        galatMuat={lahanQuery.isError ? getErrorMessage(lahanQuery.error) : null}
+        onMuatUlang={() => void lahanQuery.refetch()}
+        idLahan={idLahan}
+        onIdLahan={setIdLahanDipilih}
+        tanggal={tanggal}
+        onTanggal={setTanggal}
+        tanggalMin={hariIni}
+        tanggalMaks={maksimal}
+        galatForm={errorForm}
+        menghitung={simulasi.isPending}
         onSubmit={jalankanSimulasi}
-        className="space-y-4 rounded-lg border border-slate-200 bg-white p-4"
-        noValidate
-      >
-        {lahanQuery.isPending && (
-          <p role="status" className="text-sm text-slate-600">
-            Memuat daftar lahan...
-          </p>
-        )}
-        {lahanQuery.isError && (
-          <div role="alert" className="text-sm text-red-800">
-            {getErrorMessage(lahanQuery.error)}{" "}
-            <button type="button" className="underline" onClick={() => void lahanQuery.refetch()}>
-              Muat ulang
-            </button>
-          </div>
-        )}
-        {lahanQuery.isSuccess && lahanQuery.data.length === 0 && (
-          <p className="text-sm text-slate-700">
-            Anda belum punya lahan. Tambahkan lahan terlebih dahulu untuk memakai simulasi.
-          </p>
-        )}
-
-        {lahanQuery.isSuccess && lahanQuery.data.length > 0 && (
-          <>
-            <div>
-              <label htmlFor="lahan" className="text-sm font-medium text-slate-900">
-                Lahan
-              </label>
-              <select
-                id="lahan"
-                className={kelasInput}
-                value={idLahan}
-                onChange={(e) => setIdLahanDipilih(e.target.value)}
-              >
-                {lahanQuery.data.map((l) => (
-                  <option key={l.id_lahan} value={l.id_lahan}>
-                    {l.nama_lahan}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="tanggal" className="text-sm font-medium text-slate-900">
-                Rencana tanggal tanam
-              </label>
-              <input
-                id="tanggal"
-                type="date"
-                className={kelasInput}
-                value={tanggal}
-                min={hariIni}
-                max={maksimal}
-                onChange={(e) => setTanggal(e.target.value)}
-                aria-describedby="tanggal-bantuan"
-              />
-              <p id="tanggal-bantuan" className="mt-1 text-xs text-slate-600">
-                Bisa dipilih dari hari ini sampai {RENTANG_SIMULASI_HARI} hari ke depan.
-              </p>
-            </div>
-            {errorForm && (
-              <p role="alert" className="text-sm text-red-800">
-                {errorForm}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={simulasi.isPending}
-              className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-            >
-              {simulasi.isPending ? "Menghitung..." : "Jalankan simulasi"}
-            </button>
-          </>
-        )}
-      </form>
+      />
 
       <div aria-live="polite" className="space-y-6">
         {simulasi.isError && (

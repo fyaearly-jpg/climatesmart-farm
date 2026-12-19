@@ -11,10 +11,12 @@ import {
   type LoginResponse,
   LoginResponseSchema,
   RefreshResponseSchema,
+  type RegisterPenyuluhInput,
   type RegisterPetaniInput,
   type RegisterResponse,
   RegisterResponseSchema,
 } from "./schemas";
+import { RegisterPenyuluhHasilSchema as RegisterPenyuluhHasilSchemaRuntime } from "./schemas.should";
 
 /** Batas waktu menunggu backend. Fungsi server Vercel punya batas durasi sendiri. */
 export const BACKEND_TIMEOUT_MS = 20_000;
@@ -152,6 +154,13 @@ export function registerBackend(
   input: RegisterPetaniInput,
 ): Promise<HasilPanggilan<RegisterResponse>> {
   return postPublik("/auth/register", input, RegisterResponseSchema);
+}
+
+/** POST /auth/register-penyuluh. Akun berstatus pending sampai disetujui admin, jadi tidak ada login. */
+export function registerPenyuluhBackend(
+  input: RegisterPenyuluhInput,
+): Promise<HasilPanggilan<z.infer<typeof RegisterPenyuluhHasilSchemaRuntime>>> {
+  return postPublik("/auth/register-penyuluh", input, RegisterPenyuluhHasilSchemaRuntime);
 }
 
 /** Pesan galat yang ramah untuk ditampilkan di form (bahasa Indonesia, tanpa detail teknis). */

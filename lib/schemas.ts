@@ -117,7 +117,7 @@ export const ApiErrorEnvelopeSchema = z.object({
 /* Autentikasi dan akun (KONTRAK bagian 3)                              */
 /* -------------------------------------------------------------------- */
 
-const noWhatsappSchema = z
+export const noWhatsappSchema = z
   .string()
   .regex(/^(\+62|62|0)8\d{7,12}$/, "Nomor WhatsApp tidak valid (contoh 081234567890)");
 
@@ -155,7 +155,7 @@ export const UserSchema = UserRingkasSchema.extend({
 });
 export type User = z.infer<typeof UserSchema>;
 
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(8, "Kata sandi minimal 8 karakter")
   .regex(/[0-9]/, "Kata sandi harus mengandung minimal 1 angka");

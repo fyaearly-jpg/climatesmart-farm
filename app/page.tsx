@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/Button";
 export const metadata: Metadata = {
   title: "ClimateSmart Farm: Rekomendasi Tani Berbasis AI",
   description:
-    "Platform rekomendasi jadwal tani berbasis cuaca real-time, sensor IoT, dan AI, dengan alur validasi Penyuluh untuk petani Indonesia.",
+    "Platform rekomendasi jadwal tani berbasis cuaca real-time dan AI, dengan alur validasi Penyuluh untuk petani Indonesia.",
 };
 
 const features = [
   {
     title: "Rekomendasi AI Real-Time",
-    desc: "Jadwal tanam, pupuk, semprot, dan panen disesuaikan otomatis dengan kondisi cuaca dan sensor lahan terkini.",
+    desc: "Jadwal tanam, pupuk, semprot, dan panen disesuaikan otomatis dengan prakiraan cuaca lahan Anda.",
     icon: "🌾",
   },
   {
@@ -27,16 +27,16 @@ const features = [
     icon: "✅",
   },
   {
-    title: "Sensor IoT Kelembapan Lahan",
-    desc: "Data kelembapan tanah dan status irigasi termonitor langsung dari perangkat di lahan.",
-    icon: "📡",
+    title: "Prediksi Hama dan Penyakit",
+    desc: "Risiko wereng, blas, dan kresek dihitung dari cuaca serta fase tumbuh padi, lengkap dengan faktor pemicu dan saran pengendalian.",
+    icon: "🐛",
   },
 ];
 
 const roles = [
   {
     role: "Petani",
-    desc: "Daftarkan lahan, lihat rekomendasi AI, pantau cuaca & sensor lahan sendiri.",
+    desc: "Daftarkan lahan, lihat rekomendasi AI, pantau cuaca dan risiko hama penyakit di lahan sendiri.",
   },
   {
     role: "Penyuluh",
@@ -80,8 +80,8 @@ export default function LandingPage() {
               Tanam lebih tepat waktu, panen lebih optimal.
             </h1>
             <p className="mt-5 max-w-md text-base text-stone-600 dark:text-stone-300">
-              ClimateSmart Farm memadukan data cuaca, sensor IoT, dan rekomendasi AI divalidasi
-              langsung oleh Penyuluh Pertanian supaya keputusan di lahan Anda selalu berbasis data.
+              ClimateSmart Farm memadukan data cuaca dan rekomendasi AI yang divalidasi langsung
+              oleh Penyuluh Pertanian supaya keputusan di lahan Anda selalu berbasis data.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/register">

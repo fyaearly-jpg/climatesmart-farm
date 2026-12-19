@@ -28,10 +28,26 @@ import {
   NotifikasiSchema,
   PrediksiSchema,
   pagedEnvelope,
+  type Role,
   type SimulasiInput,
   SimulasiSchema,
+  type StatusAkun,
   UserSchema,
 } from "./schemas";
+import {
+  type AkunBaruInput,
+  type AkunUbahInput,
+  KatalogItemSchema,
+  LahanBinaanSchema,
+  LaporSeranganHasilSchema,
+  type LaporSeranganInput,
+  PersetujuanHasilSchema,
+  type PersetujuanInput,
+  type ProfilInput,
+  RiwayatSchema,
+  TindakLanjutHasilSchema,
+  type TindakLanjutInput,
+} from "./schemas.should";
 
 export const API_BASE = "/api/v1";
 const HALAMAN_LOGIN = "/login";
@@ -175,6 +191,79 @@ async function request<S extends z.ZodType>(
 export const api = {
   auth: {
     me: async () => (await request("/auth/me", dataEnvelope(UserSchema))).data,
+    /** Ubah nama, nomor WhatsApp, atau kata sandi (KONTRAK bagian 3). */
+    ubahProfil: async (input: ProfilInput) =>
+      (await request("/auth/me", dataEnvelope(UserSchema), { method: "PATCH", body: input })).data,
+  },
+
+  /** Admin (KONTRAK bagian 12). Daftar berpaging, jadi mengembalikan { data, meta }. */
+  users: {
+    list: (params: { role?: Role; status_akun?: StatusAkun; page?: number } = {}) =>
+      request("/users", pagedEnvelope(UserSchema), { query: params }),
+    create: async (input: AkunBaruInput) =>
+      (await request("/users", dataEnvelope(UserSchema), { method: "POST", body: input })).data,
+    update: async (idUser: number, input: AkunUbahInput) =>
+      (
+        await request(`/users/${idUser}`, dataEnvelope(UserSchema), {
+          method: "PATCH",
+          body: input,
+        })
+      ).data,
+    /** DELETE menjawab 204 tanpa isi. */
+    remove: async (idUser: number): Promise<void> => {
+      await request(`/users/${idUser}`, z.null(), { method: "DELETE" });
+    },
+    approve: async (idUser: number, input: PersetujuanInput) =>
+      (
+        await request(`/users/${idUser}/approve`, dataEnvelope(PersetujuanHasilSchema), {
+          method: "PATCH",
+          body: input,
+        })
+      ).data,
+  },
+
+  /*
+   * [Should] KONTRAK bagian 10 dan 11. PATH DAN BENTUK DATA DI BAWAH INI ADALAH ASUMSI
+   * (lihat catatan di lib/schemas.should.ts). Cocokkan dengan KONTRAK, lalu ubah di sini saja.
+   *   POST /rekomendasi/{id}/tindak-lanjut      body { tindakan, catatan? }
+   *   POST /lahan/{id}/laporan-serangan         body { kode, tanggal_ditemukan, keparahan, ... }
+   *   GET  /lahan/{id}/riwayat?hari=30          riwayat skor risiko, laporan, koreksi
+   *   GET  /katalog/hama-penyakit               katalog gejala dan pengendalian
+   *   GET  /monitoring/lahan-binaan             ringkasan lahan binaan (penyuluh)
+   */
+  tindakLanjut: {
+    catat: async (idRekomendasi: number, input: TindakLanjutInput) =>
+      (
+        await request(
+          `/rekomendasi/${idRekomendasi}/tindak-lanjut`,
+          dataEnvelope(TindakLanjutHasilSchema),
+          { method: "POST", body: input },
+        )
+      ).data,
+    laporSerangan: async (idLahan: number, input: LaporSeranganInput) =>
+      (
+        await request(
+          `/lahan/${idLahan}/laporan-serangan`,
+          dataEnvelope(LaporSeranganHasilSchema),
+          {
+            method: "POST",
+            body: input,
+          },
+        )
+      ).data,
+  },
+  riwayat: {
+    lahan: async (idLahan: number, hari = 30) =>
+      (await request(`/lahan/${idLahan}/riwayat`, dataEnvelope(RiwayatSchema), { query: { hari } }))
+        .data,
+  },
+  katalog: {
+    list: async () =>
+      (await request("/katalog/hama-penyakit", dataEnvelope(z.array(KatalogItemSchema)))).data,
+  },
+  monitoring: {
+    lahanBinaan: async () =>
+      (await request("/monitoring/lahan-binaan", dataEnvelope(z.array(LahanBinaanSchema)))).data,
   },
 
   lahan: {
@@ -277,4 +366,10 @@ export const queryKeys = {
   musimTanam: (id: number) => ["lahan", id, "musim-tanam"] as const,
   notifikasi: (dibaca?: boolean, page?: number) => ["notifikasi", { dibaca, page }] as const,
   antreanValidasi: ["rekomendasi", "antrean-validasi"] as const,
+  profil: ["auth", "me"] as const,
+  users: (role?: Role, status?: StatusAkun, page?: number) =>
+    ["users", { role, status, page }] as const,
+  riwayat: (id: number, hari: number) => ["lahan", id, "riwayat", hari] as const,
+  katalog: ["katalog"] as const,
+  lahanBinaan: ["monitoring", "lahan-binaan"] as const,
 };

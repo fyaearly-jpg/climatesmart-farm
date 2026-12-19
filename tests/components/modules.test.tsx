@@ -9,7 +9,6 @@ import { SidebarNav } from "@/components/modules/SidebarNav";
 import { ThemeToggle } from "@/components/modules/ThemeToggle";
 import { ValidationTableClient } from "@/components/modules/ValidationTableClient";
 import { RecommendationsPanel } from "@/components/panels/RecommendationsPanel";
-import { SensorPanel } from "@/components/panels/SensorPanel";
 import { WeatherPanel } from "@/components/panels/WeatherPanel";
 import type { WeatherSample } from "@/lib/schemas";
 import { useUIStore } from "@/store/useUIStore";
@@ -39,8 +38,8 @@ afterEach(() => {
 describe("SidebarNav", () => {
   it.each([
     ["petani", "Lahan Saya"],
-    ["penyuluh", "Validasi Rekomendasi"],
-    ["admin", "Kelola Pengguna"],
+    ["penyuluh", "Antrean Validasi"],
+    ["admin", "Kelola Akun"],
   ] as const)("peran %s melihat menu %s (dan Dashboard)", (role, label) => {
     render(<SidebarNav role={role} />);
     expect(screen.getByRole("link", { name: /Dashboard/ })).toBeTruthy();
@@ -59,7 +58,7 @@ describe("SidebarNav", () => {
     const petani = "petani" as const;
     render(<SidebarNav role={petani} />);
     expect(screen.queryByRole("link", { name: /Validasi/ })).toBeNull();
-    expect(screen.queryByRole("link", { name: /Kelola Pengguna/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Kelola Akun/ })).toBeNull();
   });
 
   it("menandai link aktif dengan aria-current=page", () => {
@@ -79,7 +78,7 @@ describe("SidebarNav", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByText("Kelola Pengguna")).toBeNull();
+    expect(screen.queryByText("Kelola Akun")).toBeNull();
   });
 });
 
@@ -275,12 +274,6 @@ describe("FormEntryClient", () => {
 });
 
 describe("Panels (Server Component async)", () => {
-  it("SensorPanel merender pembacaan sensor", async () => {
-    render(await SensorPanel());
-    expect(screen.getByText("Kelembapan Tanah")).toBeTruthy();
-    expect(screen.getByText("Status Irigasi")).toBeTruthy();
-  });
-
   it("WeatherPanel meneruskan data server ke widget klien", async () => {
     renderWithClient(await WeatherPanel(), createClient());
     expect(screen.getByText("Kelembapan Udara")).toBeTruthy();

@@ -110,7 +110,7 @@ describe("dashboard/layout", () => {
     expect(html).toContain("Penyuluh");
     expect(html).toContain("Keluar");
     expect(html).toContain("konten dashboard");
-    expect(html).toContain("Validasi Rekomendasi");
+    expect(html).toContain("Antrean Validasi");
   });
 
   it("loading.tsx merender kerangka skeleton", async () => {
@@ -149,7 +149,7 @@ describe("dashboard/page (konten per peran)", () => {
     as("admin", "Admin Demo");
     const html = await renderDashboard();
     expect(html).toContain("Total Pengguna");
-    expect(html).toContain("Kelola Pengguna");
+    expect(html).toContain("Kelola Akun");
     expect(html).not.toContain("Memuat lahan");
   });
 
@@ -175,17 +175,8 @@ describe("dashboard/page (konten per peran)", () => {
 // Catatan: validasi/page sekarang Client Component (hooks + TanStack Query) sehingga tidak
 // bisa dirender lewat `renderToHtml(await Page())`. Pengujiannya ada di
 // tests/validasi-page.test.tsx.
+// admin/page kini Client Component (Kelola Akun); pengujiannya ada di tests/halaman-baru.test.tsx.
 describe("halaman peran khusus", () => {
-  it("admin/page menampilkan daftar pengguna demo dalam tabel", async () => {
-    const { default: AdminPage } = await import("@/app/dashboard/admin/page");
-    const html = await renderToHtml(await AdminPage());
-    expect(html).toContain("Kelola Pengguna");
-    expect(html).toContain("petani@demo.csf");
-    expect(html).toContain("penyuluh@demo.csf");
-    expect(html).toContain("admin@demo.csf");
-    expect(html).not.toContain("passwordHash");
-  });
-
   it("tambah-lahan/page dialihkan ke halaman Lahan saya", async () => {
     const { default: TambahLahan } = await import("@/app/dashboard/tambah-lahan/page");
     expect(() => TambahLahan()).toThrow("REDIRECT:/dashboard/lahan");

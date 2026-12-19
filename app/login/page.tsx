@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Masuk ClimateSmart Farm" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; next?: string; auth_error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; auth_error?: string; info?: string }>;
 }) {
   const params = await searchParams;
 
@@ -29,6 +29,15 @@ export default async function LoginPage({
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
             Masuk untuk melanjutkan.
           </p>
+
+          {params.info === "penyuluh-menunggu" && (
+            <p
+              role="status"
+              className="mt-4 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+            >
+              Pendaftaran Penyuluh terkirim. Anda bisa masuk setelah admin menyetujui akun Anda.
+            </p>
+          )}
 
           {(params.error || params.auth_error) && (
             <p
@@ -93,6 +102,15 @@ export default async function LoginPage({
               Daftar di sini
             </Link>
           </p>
+          <p className="mt-2 text-center text-sm text-stone-500 dark:text-stone-400">
+            Penyuluh pertanian?{" "}
+            <Link
+              href="/register-penyuluh"
+              className="font-semibold text-brand-700 hover:underline dark:text-brand-300"
+            >
+              Daftar sebagai Penyuluh
+            </Link>
+          </p>
         </div>
       </main>
 
@@ -108,7 +126,7 @@ export default async function LoginPage({
         <div className="absolute inset-0 bg-gradient-to-t from-brand-950/80 via-brand-900/20 to-transparent" />
         <div className="absolute bottom-10 left-10 right-10 text-white">
           <p className="text-2xl font-bold">Keputusan tani berbasis data</p>
-          <p className="mt-2 text-brand-100">Cuaca, sensor, dan AI tervalidasi Penyuluh.</p>
+          <p className="mt-2 text-brand-100">Cuaca dan AI tervalidasi Penyuluh.</p>
         </div>
       </div>
     </div>

@@ -6,8 +6,9 @@
 // dari klien) sebelum request mencapai halaman manapun di bawah /dashboard.
 // Empat tingkat proteksi: (1) belum login / sesi tidak valid -> /login,
 // (2) /dashboard/validasi khusus "penyuluh", (3) /dashboard/admin khusus
-// "admin", (4) halaman petani (lahan, tambah-lahan, simulasi, musim-tanam, notifikasi)
-// khusus "petani".
+// "admin", (4) halaman petani (lahan, tambah-lahan, simulasi, musim-tanam, notifikasi, jadwal,
+// hama-penyakit, riwayat, tindak-lanjut, kenali) khusus "petani", (5) /dashboard/monitoring khusus
+// "penyuluh". /dashboard/profil terbuka untuk semua peran.
 // Endpoint /api/* dijaga terpisah lewat lib/api-auth.ts (respons 401/403 JSON).
 
 import type { NextRequest } from "next/server";
@@ -32,6 +33,12 @@ export function proxy(request: NextRequest) {
     { prefix: "/dashboard/simulasi", role: "petani" },
     { prefix: "/dashboard/musim-tanam", role: "petani" },
     { prefix: "/dashboard/notifikasi", role: "petani" },
+    { prefix: "/dashboard/jadwal", role: "petani" },
+    { prefix: "/dashboard/hama-penyakit", role: "petani" },
+    { prefix: "/dashboard/riwayat", role: "petani" },
+    { prefix: "/dashboard/tindak-lanjut", role: "petani" },
+    { prefix: "/dashboard/kenali", role: "petani" },
+    { prefix: "/dashboard/monitoring", role: "penyuluh" },
   ];
   for (const rule of restricted) {
     if (pathname.startsWith(rule.prefix) && session.role !== rule.role) {

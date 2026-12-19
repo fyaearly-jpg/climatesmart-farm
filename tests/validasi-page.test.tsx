@@ -74,6 +74,20 @@ afterEach(() => {
 });
 
 describe("halaman peran khusus: validasi/page", () => {
+  it("setiap kartu punya tombol Setujui, Ubah, dan Tolak, dan 'Setujui' membuka dialog setujui", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValue(json({ data: ANTREAN }));
+    renderHalaman();
+
+    expect(await screen.findByRole("button", { name: "Tolak Blas, Sawah Utara" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ubah Wereng coklat, Sawah Selatan" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Setujui Wereng coklat, Sawah Selatan" }));
+    expect(
+      ((await screen.findByRole("radio", { name: /Setujui/ })) as HTMLInputElement).checked,
+    ).toBe(true);
+    expect(screen.getByText(/Koreksi Wereng coklat/)).toBeTruthy();
+  });
+
   it("menampilkan rekomendasi yang menunggu validasi", async () => {
     fetchMock.mockResolvedValue(json({ data: ANTREAN }));
     renderHalaman();
@@ -120,10 +134,11 @@ describe("halaman peran khusus: validasi/page", () => {
     });
     renderHalaman();
 
-    const [tombolPertama] = await screen.findAllByRole("button", { name: "Tinjau dan koreksi" });
-    if (!tombolPertama) throw new Error("Tombol tinjau tidak ditemukan");
-    await user.click(tombolPertama);
-    await user.click(await screen.findByRole("radio", { name: /Ubah/ }));
+    await user.click(await screen.findByRole("button", { name: "Ubah Blas, Sawah Utara" }));
+    // Tombol "Ubah" pada kartu membuka dialog dengan pilihan awal "Ubah".
+    expect(((await screen.findByRole("radio", { name: /Ubah/ })) as HTMLInputElement).checked).toBe(
+      true,
+    );
 
     // Saran dikosongkan -> validasi gagal, tidak ada PATCH.
     await user.clear(screen.getByLabelText("Saran baru untuk petani"));

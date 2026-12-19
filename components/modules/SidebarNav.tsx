@@ -11,24 +11,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/schemas";
 import { useUIStore } from "@/store/useUIStore";
-
-const linksByRole: Record<Role, { href: string; label: string; icon: string }[]> = {
-  petani: [
-    { href: "/dashboard", label: "Dashboard", icon: "🏠" },
-    { href: "/dashboard/simulasi", label: "Simulasi Tanam", icon: "🧪" },
-    { href: "/dashboard/musim-tanam", label: "Musim Tanam", icon: "🌾" },
-    { href: "/dashboard/notifikasi", label: "Kotak Masuk", icon: "🔔" },
-    { href: "/dashboard/lahan", label: "Lahan Saya", icon: "📍" },
-  ],
-  penyuluh: [
-    { href: "/dashboard", label: "Dashboard", icon: "🏠" },
-    { href: "/dashboard/validasi", label: "Validasi Rekomendasi", icon: "✅" },
-  ],
-  admin: [
-    { href: "/dashboard", label: "Dashboard", icon: "🏠" },
-    { href: "/dashboard/admin", label: "Kelola Pengguna", icon: "👥" },
-  ],
-};
+import { linksByRole, menuAktif } from "./navLinks";
 
 export function SidebarNav({ role }: { role: Role }) {
   const pathname = usePathname();
@@ -38,7 +21,7 @@ export function SidebarNav({ role }: { role: Role }) {
 
   return (
     <aside
-      className={`shrink-0 border-r border-stone-200/70 bg-white/60 backdrop-blur transition-all duration-200 dark:border-white/10 dark:bg-stone-900/60 ${
+      className={`hidden shrink-0 border-r border-stone-200/70 bg-white/60 backdrop-blur transition-all duration-200 md:block dark:border-white/10 dark:bg-stone-900/60 ${
         isCollapsed ? "w-16" : "w-60"
       }`}
     >
@@ -52,7 +35,7 @@ export function SidebarNav({ role }: { role: Role }) {
       </button>
       <nav aria-label="Navigasi modul" className="flex flex-col gap-1 px-3">
         {links.map((link) => {
-          const active = pathname === link.href;
+          const active = menuAktif(link.href, pathname);
           return (
             <Link
               key={link.href}

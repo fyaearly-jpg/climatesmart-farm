@@ -94,7 +94,14 @@ export default async function RegisterPage({
           <h1 className="mt-4 text-2xl font-bold text-brand-900 dark:text-white">Buat akun baru</h1>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
             Gratis, dan hanya butuh waktu kurang dari satu menit. Akun baru terdaftar sebagai
-            Petani; akun Penyuluh dan Admin dibuat oleh pengelola platform.
+            Petani. Penyuluh mendaftar lewat{" "}
+            <Link
+              href="/register-penyuluh"
+              className="font-semibold text-brand-700 hover:underline dark:text-brand-300"
+            >
+              formulir Penyuluh
+            </Link>
+            ; akun Admin dibuat oleh pengelola platform.
           </p>
 
           {error && (

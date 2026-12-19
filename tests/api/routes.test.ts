@@ -29,8 +29,7 @@ async function loadRoutes() {
   const recs = await import("@/app/api/recommendations/route");
   const validate = await import("@/app/api/recommendations/[id]/validate/route");
   const weather = await import("@/app/api/weather/route");
-  const sensor = await import("@/app/api/sensor/route");
-  return { recs, validate, weather, sensor };
+  return { recs, validate, weather };
 }
 
 describe("Route Handler /api/* — otorisasi & perilaku", () => {
@@ -41,7 +40,7 @@ describe("Route Handler /api/* — otorisasi & perilaku", () => {
   });
 
   it("semua endpoint menjawab 401 tanpa login", async () => {
-    const { recs, validate, weather, sensor } = await loadRoutes();
+    const { recs, validate, weather } = await loadRoutes();
     expect((await recs.GET()).status).toBe(401);
     expect((await recs.POST(jsonRequest("POST", validPlot))).status).toBe(401);
     expect(
@@ -52,7 +51,6 @@ describe("Route Handler /api/* — otorisasi & perilaku", () => {
       ).status,
     ).toBe(401);
     expect((await weather.GET()).status).toBe(401);
-    expect((await sensor.GET()).status).toBe(401);
   });
 
   it("GET /api/recommendations: semua peran yang login boleh membaca", async () => {
@@ -120,14 +118,11 @@ describe("Route Handler /api/* — otorisasi & perilaku", () => {
     expect(((await ok.json()) as FarmRecommendation).status).toBe("TERVALIDASI");
   });
 
-  it("GET /api/weather & /api/sensor: 200 dengan bentuk data yang benar bila login", async () => {
-    const { weather, sensor } = await loadRoutes();
+  it("GET /api/weather: 200 dengan bentuk data yang benar bila login", async () => {
+    const { weather } = await loadRoutes();
     as("petani");
     const w = await (await weather.GET()).json();
     expect(w).toHaveProperty("suhu");
     expect(w).toHaveProperty("risiko");
-    const s = await (await sensor.GET()).json();
-    expect(s).toHaveProperty("kelembapanTanah");
-    expect(s).toHaveProperty("statusIrigasi");
   });
 });

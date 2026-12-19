@@ -6,7 +6,6 @@ import {
   PublicUserSchema,
   RegisterSchema,
   RoleEnum,
-  SensorSampleSchema,
   WeatherSampleSchema,
 } from "@/lib/schemas";
 
@@ -97,7 +96,7 @@ describe("skema data domain", () => {
     expect(parsed.status).toBe("MENUNGGU");
   });
 
-  it("WeatherSampleSchema & SensorSampleSchema memvalidasi enum", () => {
+  it("WeatherSampleSchema memvalidasi enum", () => {
     expect(
       WeatherSampleSchema.safeParse({
         suhu: 28,
@@ -114,10 +113,6 @@ describe("skema data domain", () => {
         risiko: "RENDAH",
       }).success,
     ).toBe(false);
-    expect(
-      SensorSampleSchema.safeParse({ kelembapanTanah: 50, suhuTanah: 26, statusIrigasi: "Cukup" })
-        .success,
-    ).toBe(true);
   });
 
   it("PublicUserSchema tidak menerima email tidak valid", () => {
